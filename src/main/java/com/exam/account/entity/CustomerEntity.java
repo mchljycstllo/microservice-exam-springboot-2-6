@@ -1,12 +1,16 @@
 package com.exam.account.entity;
 
 import javax.persistence.*;
+
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "customers")
+@Table(name = "customers", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_customers_mobile", columnNames = "customer_mobile"),
+    @UniqueConstraint(name = "uk_customers_email", columnNames = "customer_email")
+})
 @Getter
 @Setter
 @NoArgsConstructor

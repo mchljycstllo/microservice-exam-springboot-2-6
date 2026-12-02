@@ -1,7 +1,12 @@
 package com.exam.account.exception;
 
+import java.util.Locale;
+
 import com.exam.account.dto.ErrorResponseDto;
 
+import org.hibernate.exception.ConstraintViolationException;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,6 +25,55 @@ public class GlobalExceptionHandler {
     return buildErrorResponse(
         HttpStatus.UNAUTHORIZED,
         exception.getMessage());
+  }
+
+  @ExceptionHandler(DuplicateCustomerException.class)
+  public ResponseEntity<ErrorResponseDto> handleDuplicateCustomer(
+      DuplicateCustomerException exception) {
+
+    return buildErrorResponse(
+        HttpStatus.BAD_REQUEST,
+        exception.getMessage());
+  }
+
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ResponseEntity<ErrorResponseDto> handleDataIntegrityViolation(
+      DataIntegrityViolationException exception) {
+
+    Throwable cause = exception;
+
+    while (cause != null) {
+
+      if (cause instanceof ConstraintViolationException) {
+
+        ConstraintViolationException violation = (ConstraintViolationException) cause;
+
+        String constraintName = violation.getConstraintName();
+
+        if (constraintName != null) {
+
+          String normalizedName = constraintName.toUpperCase(Locale.ROOT);
+
+          if (normalizedName.contains("UK_CUSTOMERS_MOBILE")) {
+            return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Mobile number already exists");
+          }
+
+          if (normalizedName.contains("UK_CUSTOMERS_EMAIL")) {
+            return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Email already exists");
+          }
+        }
+      }
+
+      cause = cause.getCause();
+    }
+
+    return buildErrorResponse(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        "Unable to process customer account");
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
