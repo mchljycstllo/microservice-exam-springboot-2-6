@@ -1,0 +1,24 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs and local configuration
+*.log
+logs/
+.env
+.env.*
+/.mvn/settings.xml
+**/application-local.properties
+**/application-local.yml
+**/application-local.yaml
